@@ -1,0 +1,1133 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Construction Safety Risk Assessment</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg: #f5f7fb;
+        --surface: #ffffff;
+        --surface2: #f8fafc;
+        --border: #d8e1ec;
+        --text: #1f2937;
+        --muted: #61748f;
+        --primary: #2563eb;
+        --primary-glow: rgba(37, 99, 235, 0.15);
+        --ok: #16a34a;
+        --ok-bg: rgba(22, 163, 74, 0.12);
+        --medium: #d97706;
+        --medium-bg: rgba(217, 119, 6, 0.12);
+        --high: #ef4444;
+        --high-bg: rgba(239, 68, 68, 0.12);
+        --critical: #b91c1c;
+        --critical-bg: rgba(185, 28, 28, 0.12);
+        --pass-bg: rgba(22, 163, 74, 0.1);
+        --pass-border: rgba(22, 163, 74, 0.25);
+        --fail-bg: rgba(239, 68, 68, 0.1);
+        --fail-border: rgba(239, 68, 68, 0.25);
+        --radius: 12px;
+        --radius-sm: 8px;
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      body {
+        font-family: "DM Sans", sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        min-height: 100vh;
+        line-height: 1.6;
+      }
+
+      /* ── HEADER ── */
+      .app-header {
+        background: linear-gradient(120deg, #eff6ff, #e0f2fe);
+        border-bottom: 1px solid rgba(148, 163, 184, 0.24);
+        padding: 1.5rem 2rem;
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        position: sticky;
+        top: 0;
+        z-index: 100;
+      }
+      .header-icon {
+        width: 42px;
+        height: 42px;
+        background: var(--primary);
+        border-radius: 10px;
+        display: grid;
+        place-items: center;
+        font-size: 1.3rem;
+        flex-shrink: 0;
+      }
+      .app-header h1 {
+        font-family: "Syne", sans-serif;
+        font-size: 1.15rem;
+        font-weight: 700;
+        letter-spacing: -0.01em;
+      }
+      .app-header p {
+        font-size: 0.8rem;
+        color: var(--muted);
+      }
+
+      /* ── MAIN ── */
+      #app {
+        max-width: 1100px;
+        margin: 0 auto;
+        padding: 2rem 1.5rem 4rem;
+      }
+
+      /* ── HOME ── */
+      .home-header {
+        margin-bottom: 2rem;
+      }
+      .home-header h2 {
+        font-family: "Syne", sans-serif;
+        font-size: 1.6rem;
+        font-weight: 800;
+        margin-bottom: 0.3rem;
+      }
+      .home-header p {
+        color: var(--muted);
+        font-size: 0.9rem;
+      }
+
+      .activity-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+        gap: 0.75rem;
+      }
+      .activity-card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 1rem 1.1rem;
+        cursor: pointer;
+        text-align: left;
+        font-family: "DM Sans", sans-serif;
+        font-size: 0.875rem;
+        font-weight: 500;
+        color: var(--text);
+        transition:
+          border-color 0.15s,
+          background 0.15s,
+          transform 0.15s;
+        display: flex;
+        align-items: center;
+        gap: 0.6rem;
+      }
+      .activity-card:hover {
+        border-color: var(--primary);
+        background: var(--surface2);
+        transform: translateY(-2px);
+      }
+      .card-num {
+        font-family: "Syne", sans-serif;
+        font-size: 0.75rem;
+        font-weight: 700;
+        color: var(--primary);
+        background: var(--primary-glow);
+        border-radius: 6px;
+        width: 28px;
+        height: 28px;
+        display: grid;
+        place-items: center;
+        flex-shrink: 0;
+      }
+
+      /* ── ACTIVITY VIEW ── */
+      .toolbar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 0.75rem;
+        flex-wrap: wrap;
+        margin-bottom: 1.5rem;
+      }
+      .toolbar-actions {
+        display: flex;
+        gap: 0.5rem;
+        flex-wrap: wrap;
+      }
+
+      .btn {
+        border: none;
+        border-radius: var(--radius-sm);
+        padding: 0.5rem 1rem;
+        cursor: pointer;
+        font-family: "DM Sans", sans-serif;
+        font-size: 0.85rem;
+        font-weight: 600;
+        transition:
+          opacity 0.15s,
+          transform 0.1s;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+      }
+      .btn:hover {
+        opacity: 0.85;
+        transform: translateY(-1px);
+      }
+      .btn.back {
+        background: var(--surface2);
+        color: var(--text);
+        border: 1px solid var(--border);
+      }
+      .btn.reset {
+        background: rgba(210, 153, 34, 0.15);
+        color: var(--medium);
+        border: 1px solid rgba(210, 153, 34, 0.3);
+      }
+      .btn.submit {
+        background: var(--primary);
+        color: #fff;
+      }
+      .btn.print {
+        background: var(--surface2);
+        color: var(--muted);
+        border: 1px solid var(--border);
+      }
+
+      .activity-title {
+        font-family: "Syne", sans-serif;
+        font-size: 1.5rem;
+        font-weight: 800;
+        margin-bottom: 1.25rem;
+      }
+
+      /* ── RISK PANEL ── */
+      .risk-panel {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 1.2rem 1.5rem;
+        margin-bottom: 1.5rem;
+        display: flex;
+        align-items: center;
+        gap: 2rem;
+        flex-wrap: wrap;
+        position: sticky;
+        top: 76px;
+        z-index: 10;
+      }
+      .risk-stat {
+        display: flex;
+        flex-direction: column;
+        gap: 0.1rem;
+      }
+      .risk-stat label {
+        font-size: 0.72rem;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        color: var(--muted);
+        font-weight: 600;
+      }
+      .risk-stat .val {
+        font-family: "Syne", sans-serif;
+        font-size: 1.25rem;
+        font-weight: 700;
+      }
+      .risk-badge {
+        display: inline-block;
+        padding: 0.25rem 0.7rem;
+        border-radius: 999px;
+        font-size: 0.8rem;
+        font-weight: 700;
+        font-family: "Syne", sans-serif;
+      }
+      .risk-badge.low {
+        background: var(--ok-bg);
+        color: var(--ok);
+      }
+      .risk-badge.medium {
+        background: var(--medium-bg);
+        color: var(--medium);
+      }
+      .risk-badge.high {
+        background: var(--high-bg);
+        color: var(--high);
+      }
+      .risk-badge.critical {
+        background: var(--critical-bg);
+        color: var(--critical);
+      }
+
+      .progress-wrap {
+        flex: 1;
+        min-width: 160px;
+      }
+      .progress-track {
+        height: 8px;
+        background: var(--surface2);
+        border-radius: 999px;
+        overflow: hidden;
+      }
+      .progress-fill {
+        height: 100%;
+        width: 0;
+        border-radius: 999px;
+        transition:
+          width 0.3s ease,
+          background 0.3s;
+      }
+      .completion-label {
+        font-size: 0.75rem;
+        color: var(--muted);
+        margin-bottom: 0.3rem;
+      }
+
+      /* ── COLUMNS ── */
+      .columns {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1.25rem;
+      }
+      .col-title {
+        font-family: "Syne", sans-serif;
+        font-size: 0.95rem;
+        font-weight: 700;
+        letter-spacing: 0.03em;
+        margin-bottom: 0.75rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+      }
+      .col-title .dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: var(--primary);
+      }
+      .checklist-list {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+      }
+
+      /* ── ITEM ROW ── */
+      .item {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-sm);
+        padding: 0.65rem 0.85rem;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+        transition:
+          border-color 0.15s,
+          background 0.15s;
+      }
+      .item.pass {
+        background: var(--pass-bg);
+        border-color: var(--pass-border);
+      }
+      .item.fail {
+        background: var(--fail-bg);
+        border-color: var(--fail-border);
+      }
+      .item-name {
+        font-size: 0.875rem;
+        font-weight: 500;
+      }
+      .item-risk {
+        font-size: 0.73rem;
+        color: var(--muted);
+        margin-top: 0.1rem;
+      }
+      .item-actions {
+        display: flex;
+        gap: 0.35rem;
+        flex-shrink: 0;
+      }
+      .icon-btn {
+        border: none;
+        border-radius: 7px;
+        width: 32px;
+        height: 32px;
+        font-size: 1rem;
+        cursor: pointer;
+        display: grid;
+        place-items: center;
+        transition:
+          transform 0.1s,
+          opacity 0.15s;
+      }
+      .icon-btn:hover {
+        transform: scale(1.1);
+      }
+      .icon-btn.pass {
+        background: rgba(63, 185, 80, 0.15);
+        color: var(--ok);
+      }
+      .icon-btn.fail {
+        background: rgba(248, 81, 73, 0.15);
+        color: var(--high);
+      }
+      .icon-btn.pass.active {
+        background: var(--ok);
+        color: #fff;
+      }
+      .icon-btn.fail.active {
+        background: var(--high);
+        color: #fff;
+      }
+
+      /* ── REPORT ── */
+      .report-card {
+        margin-top: 1.5rem;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 1.5rem;
+      }
+      .report-card.hidden {
+        display: none;
+      }
+      .report-title {
+        font-family: "Syne", sans-serif;
+        font-size: 1.1rem;
+        font-weight: 800;
+        margin-bottom: 1.25rem;
+        padding-bottom: 0.75rem;
+        border-bottom: 1px solid var(--border);
+      }
+      .report-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0.5rem 2rem;
+        margin-bottom: 1rem;
+      }
+      .report-row {
+        font-size: 0.875rem;
+        padding: 0.4rem 0;
+        border-bottom: 1px solid var(--border);
+      }
+      .report-row span:first-child {
+        color: var(--muted);
+      }
+      .report-row strong {
+        float: right;
+      }
+      .rec-box {
+        border-radius: var(--radius-sm);
+        padding: 0.85rem 1rem;
+        font-size: 0.875rem;
+        font-weight: 500;
+        margin-top: 0.75rem;
+      }
+      .rec-box.low {
+        background: var(--ok-bg);
+        color: var(--ok);
+        border: 1px solid rgba(63, 185, 80, 0.3);
+      }
+      .rec-box.medium {
+        background: var(--medium-bg);
+        color: var(--medium);
+        border: 1px solid rgba(210, 153, 34, 0.3);
+      }
+      .rec-box.high {
+        background: var(--high-bg);
+        color: var(--high);
+        border: 1px solid rgba(248, 81, 73, 0.3);
+      }
+      .rec-box.critical {
+        background: var(--critical-bg);
+        color: var(--critical);
+        border: 1px solid rgba(218, 54, 51, 0.3);
+      }
+      .failed-tags {
+        margin-top: 0.75rem;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.4rem;
+      }
+      .failed-tag {
+        background: var(--fail-bg);
+        border: 1px solid var(--fail-border);
+        color: var(--high);
+        border-radius: 6px;
+        padding: 0.2rem 0.55rem;
+        font-size: 0.78rem;
+        font-weight: 500;
+      }
+
+      @media (max-width: 750px) {
+        .columns {
+          grid-template-columns: 1fr;
+        }
+        .report-grid {
+          grid-template-columns: 1fr;
+        }
+        .risk-panel {
+          gap: 1rem;
+        }
+      }
+
+      /* ── PRINT ── */
+      @media print {
+        .toolbar,
+        .risk-panel,
+        .columns,
+        .app-header {
+          display: none !important;
+        }
+        .report-card {
+          border: none;
+          padding: 0;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="app-header">
+      <div class="header-icon">🦺</div>
+      <div>
+        <h1>Construction Safety Risk Assessment System</h1>
+        <p>
+          Professional safety inspection and risk scoring for construction
+          activities
+        </p>
+      </div>
+    </header>
+
+    <main id="app"></main>
+
+    <script>
+      const baseActivities = [
+        {
+          id: 1,
+          title: "Excavation Works",
+          ppe: [
+            ["Helmet", 10],
+            ["Safety Boots", 10],
+            ["Gloves", 5],
+            ["Reflective Vest", 5],
+            ["Gas Detector", 25],
+          ],
+          checklist: [
+            ["Excavation permit approved", 35],
+            ["Underground utilities identified", 40],
+            ["Shoring/sloping installed", 40],
+            ["Safe ladder access provided", 20],
+            ["Barricades installed", 15],
+            ["Gas test completed", 35],
+            ["Water accumulation removed", 15],
+            ["Emergency access available", 20],
+          ],
+        },
+        {
+          id: 2,
+          title: "Working at Height",
+          ppe: [
+            ["Helmet with chin strap", 10],
+            ["Full body harness", 40],
+            ["Safety shoes", 10],
+            ["Gloves", 5],
+            ["Reflective vest", 5],
+          ],
+          checklist: [
+            ["Lifeline installed", 35],
+            ["Scaffold inspected", 30],
+            ["Edge protection available", 35],
+            ["Work permit approved", 25],
+            ["Area barricaded", 15],
+            ["Weather acceptable", 20],
+            ["Tools secured", 15],
+            ["Rescue plan available", 30],
+          ],
+        },
+        {
+          id: 3,
+          title: "Hot Work / Welding",
+          ppe: [
+            ["Welding shield", 25],
+            ["Fire resistant gloves", 15],
+            ["Respirator", 20],
+            ["Safety shoes", 10],
+          ],
+          checklist: [
+            ["Hot work permit issued", 35],
+            ["Fire extinguisher available", 30],
+            ["Fire watcher assigned", 25],
+            ["Gas cylinders secured", 25],
+            ["Area free from flammable materials", 35],
+            ["Ventilation adequate", 20],
+            ["Welding machine inspected", 15],
+          ],
+        },
+        {
+          id: 4,
+          title: "Lifting Operations",
+          ppe: [
+            ["Helmet", 10],
+            ["Gloves", 5],
+            ["Reflective vest", 5],
+            ["Safety shoes", 10],
+          ],
+          checklist: [
+            ["Approved lifting plan", 40],
+            ["Crane inspection valid", 35],
+            ["Operator certified", 35],
+            ["Rigging inspected", 30],
+            ["Exclusion zone established", 25],
+            ["Wind speed checked", 20],
+            ["Signalman assigned", 15],
+            ["Load weight verified", 20],
+          ],
+        },
+        {
+          id: 5,
+          title: "Concrete Pouring",
+          ppe: [
+            ["Helmet", 10],
+            ["Gloves", 10],
+            ["Safety boots", 10],
+            ["Reflective vest", 5],
+          ],
+          checklist: [
+            ["Formwork inspected", 40],
+            ["Rebar approved", 25],
+            ["Concrete pump inspected", 25],
+            ["Vibrators tested", 15],
+            ["Access routes clear", 15],
+            ["Workers briefed", 10],
+            ["Emergency wash station available", 15],
+          ],
+        },
+        {
+          id: 6,
+          title: "Electrical Works",
+          ppe: [
+            ["Insulated gloves", 25],
+            ["Safety shoes", 10],
+            ["Helmet", 10],
+            ["Face shield", 20],
+          ],
+          checklist: [
+            ["Lockout/Tagout applied", 40],
+            ["No exposed wires", 35],
+            ["Insulated tools used", 25],
+            ["Electrical permit approved", 30],
+            ["Cables inspected", 20],
+            ["Temporary DB secured", 25],
+            ["Emergency shutdown identified", 15],
+          ],
+        },
+        {
+          id: 7,
+          title: "Confined Space Works",
+          ppe: [
+            ["Respirator", 25],
+            ["Gas detector", 35],
+            ["Harness", 30],
+            ["Helmet", 10],
+          ],
+          checklist: [
+            ["Gas test completed", 40],
+            ["Ventilation operational", 35],
+            ["Rescue plan available", 40],
+            ["Standby man assigned", 25],
+            ["Communication system active", 20],
+            ["Entry permit signed", 35],
+            ["Emergency equipment available", 25],
+          ],
+        },
+        {
+          id: 8,
+          title: "Demolition Works",
+          ppe: [
+            ["Helmet", 10],
+            ["Respirator", 20],
+            ["Gloves", 10],
+            ["Safety shoes", 10],
+            ["Goggles", 15],
+          ],
+          checklist: [
+            ["Utilities isolated", 40],
+            ["Demolition sequence approved", 35],
+            ["Dust suppression applied", 20],
+            ["Debris area barricaded", 25],
+            ["Equipment inspected", 20],
+            ["Emergency exits identified", 15],
+            ["Workers evacuated from danger zones", 35],
+          ],
+        },
+        {
+          id: 9,
+          title: "Heavy Equipment Operation",
+          ppe: [
+            ["Helmet", 10],
+            ["Reflective vest", 5],
+            ["Safety shoes", 10],
+            ["Gloves", 5],
+          ],
+          checklist: [
+            ["Daily inspection completed", 30],
+            ["Operator certified", 40],
+            ["Reverse alarm functioning", 25],
+            ["Seat belt used", 20],
+            ["Spotter assigned", 20],
+            ["Blind spots controlled", 25],
+            ["Safe travel path available", 15],
+          ],
+        },
+        {
+          id: 10,
+          title: "Scaffolding",
+          ppe: [
+            ["Helmet", 10],
+            ["Harness", 35],
+            ["Safety shoes", 10],
+            ["Gloves", 5],
+          ],
+          checklist: [
+            ["Scaffold tagged green", 35],
+            ["Base plates installed", 25],
+            ["Guardrails available", 35],
+            ["Toe boards installed", 20],
+            ["Planks secured", 25],
+            ["Scaffold inspected", 30],
+            ["Safe access ladder available", 20],
+          ],
+        },
+        {
+          id: 11,
+          title: "Road & Traffic Management",
+          ppe: [
+            ["Reflective vest", 20],
+            ["Helmet", 10],
+            ["Gloves", 5],
+            ["Safety shoes", 10],
+          ],
+          checklist: [
+            ["Traffic signs installed", 30],
+            ["Flagman assigned", 20],
+            ["Lighting adequate", 15],
+            ["Pedestrian path separated", 25],
+            ["Barriers installed", 25],
+            ["Speed limits identified", 15],
+          ],
+        },
+        {
+          id: 12,
+          title: "Steel Erection",
+          ppe: [
+            ["Harness", 40],
+            ["Helmet", 10],
+            ["Gloves", 10],
+            ["Safety shoes", 10],
+          ],
+          checklist: [
+            ["Steel members inspected", 20],
+            ["Lifting plan approved", 35],
+            ["Temporary bracing installed", 40],
+            ["Bolts secured properly", 20],
+            ["Workers tied-off", 40],
+            ["Exclusion zone established", 25],
+          ],
+        },
+        {
+          id: 13,
+          title: "Tower Crane Operations",
+          ppe: [
+            ["Helmet", 10],
+            ["Vest", 5],
+            ["Gloves", 5],
+            ["Safety shoes", 10],
+          ],
+          checklist: [
+            ["Crane inspection certificate valid", 40],
+            ["Operator certified", 35],
+            ["Wind speed monitored", 25],
+            ["Load chart available", 20],
+            ["Communication system functioning", 20],
+            ["Exclusion zone established", 25],
+          ],
+        },
+        {
+          id: 14,
+          title: "Piling Works",
+          ppe: [
+            ["Helmet", 10],
+            ["Gloves", 10],
+            ["Boots", 10],
+            ["Reflective vest", 5],
+          ],
+          checklist: [
+            ["Piling rig inspected", 35],
+            ["Ground stability checked", 30],
+            ["Exclusion zone installed", 20],
+            ["Lifting accessories inspected", 25],
+            ["Emergency stop functioning", 15],
+            ["Operators certified", 30],
+          ],
+        },
+        {
+          id: 15,
+          title: "Asphalt Paving",
+          ppe: [
+            ["Heat resistant gloves", 15],
+            ["Safety boots", 10],
+            ["Reflective vest", 10],
+            ["Respirator", 15],
+          ],
+          checklist: [
+            ["Traffic diversion installed", 30],
+            ["Asphalt temperature monitored", 20],
+            ["Equipment inspected", 20],
+            ["Workers hydrated", 10],
+            ["Fire extinguisher available", 20],
+            ["Work zone barricaded", 25],
+          ],
+        },
+        {
+          id: 16,
+          title: "Painting & Coating",
+          ppe: [
+            ["Respirator", 25],
+            ["Gloves", 10],
+            ["Goggles", 15],
+            ["Coveralls", 10],
+          ],
+          checklist: [
+            ["Ventilation adequate", 30],
+            ["Chemicals labeled properly", 20],
+            ["Flammable materials controlled", 30],
+            ["Fire extinguisher available", 20],
+            ["SDS available", 15],
+            ["Spill kit available", 15],
+          ],
+        },
+        {
+          id: 17,
+          title: "Manual Handling",
+          ppe: [
+            ["Gloves", 10],
+            ["Safety shoes", 10],
+            ["Back support belt", 15],
+          ],
+          checklist: [
+            ["Proper lifting technique followed", 25],
+            ["Load weight assessed", 20],
+            ["Pathway clear", 15],
+            ["Team lifting used when required", 20],
+            ["Materials stacked safely", 20],
+          ],
+        },
+        {
+          id: 18,
+          title: "Marine Construction",
+          ppe: [
+            ["Life jacket", 40],
+            ["Helmet", 10],
+            ["Gloves", 10],
+            ["Safety shoes", 10],
+          ],
+          checklist: [
+            ["Rescue boat available", 35],
+            ["Weather monitored", 25],
+            ["Communication system active", 20],
+            ["Workers trained in water rescue", 30],
+            ["Fall protection available", 35],
+          ],
+        },
+        {
+          id: 19,
+          title: "Tunnel Works",
+          ppe: [
+            ["Respirator", 25],
+            ["Helmet", 10],
+            ["Gas detector", 35],
+            ["Reflective vest", 5],
+          ],
+          checklist: [
+            ["Ventilation system working", 40],
+            ["Gas levels monitored", 40],
+            ["Emergency exits identified", 25],
+            ["Lighting adequate", 20],
+            ["Communication system active", 20],
+            ["Rescue team available", 35],
+          ],
+        },
+        {
+          id: 20,
+          title: "Roofing Works",
+          ppe: [
+            ["Harness", 40],
+            ["Helmet", 10],
+            ["Non-slip shoes", 15],
+            ["Gloves", 5],
+          ],
+          checklist: [
+            ["Edge protection installed", 35],
+            ["Roof openings covered", 30],
+            ["Weather suitable", 20],
+            ["Lifeline installed", 35],
+            ["Tools secured", 15],
+            ["Work permit approved", 20],
+          ],
+        },
+      ].map((a) => ({
+        ...a,
+        ppe: a.ppe.map(([name, risk]) => ({ name, risk, status: null })),
+        checklist: a.checklist.map(([name, risk]) => ({
+          name,
+          risk,
+          status: null,
+        })),
+      }));
+
+      let current = null;
+      const app = document.getElementById("app");
+
+      /* ── RISK LOGIC ──
+   score = (sum of failed risk values) / (sum of ALL risk values) × 100
+   → always 0–100%, full fail = 100%
+*/
+      function scoreState(activity) {
+        const all = [...activity.ppe, ...activity.checklist];
+        const totalRisk = all.reduce((t, i) => t + i.risk, 0);
+        const failed = all.filter((i) => i.status === "fail");
+        const answered = all.filter((i) => i.status !== null);
+        const rawScore = failed.reduce((t, i) => t + i.risk, 0);
+        const score =
+          totalRisk > 0 ? Math.round((rawScore / totalRisk) * 100) : 0;
+        return {
+          score,
+          totalRisk,
+          completed: Math.round((answered.length / all.length) * 100),
+          allAnswered: answered.length === all.length,
+          passedCount: all.filter((i) => i.status === "pass").length,
+          failedCount: failed.length,
+          failedPpe: activity.ppe
+            .filter((i) => i.status === "fail")
+            .map((i) => i.name),
+          failedCheck: activity.checklist
+            .filter((i) => i.status === "fail")
+            .map((i) => i.name),
+        };
+      }
+
+      function classifyRisk(score) {
+        if (score <= 20) return ["Low Risk", "low"];
+        if (score <= 50) return ["Medium Risk", "medium"];
+        if (score <= 75) return ["High Risk", "high"];
+        return ["Very High / Critical Risk", "critical"];
+      }
+
+      function recommendation(cls) {
+        return {
+          low: "Work may proceed with normal supervision.",
+          medium: "Work may proceed only after supervisor review.",
+          high: "Work should not proceed until corrective actions are completed.",
+          critical:
+            "Work must be stopped immediately and reviewed by HSE management.",
+        }[cls];
+      }
+
+      /* ── HOME ── */
+      function renderHome() {
+        current = null;
+        app.innerHTML = `
+    <div class="home-header">
+      <h2>Select Construction Activity</h2>
+      <p>Choose an activity below to begin the safety risk assessment.</p>
+    </div>
+    <div class="activity-grid" id="activityGrid"></div>`;
+        const grid = document.getElementById("activityGrid");
+        baseActivities.forEach((act) => {
+          const card = document.createElement("button");
+          card.className = "activity-card";
+          card.innerHTML = `<span class="card-num">${act.id}</span>${act.title}`;
+          card.onclick = () => {
+            location.hash = `#activity-${act.id}`;
+          };
+          grid.append(card);
+        });
+      }
+
+      /* ── ITEM ROW ── */
+      function itemRow(item, section, index) {
+        const row = document.createElement("div");
+        row.className = `item ${item.status || ""}`;
+        row.innerHTML = `
+    <div>
+      <div class="item-name">${item.name}</div>
+      <div class="item-risk">Risk weight: ${item.risk} %</div>
+    </div>
+    <div class="item-actions">
+      <button class="icon-btn pass ${item.status === "pass" ? "active" : ""}" title="Pass">✓</button>
+      <button class="icon-btn fail ${item.status === "fail" ? "active" : ""}" title="Fail">✕</button>
+    </div>`;
+        row.querySelector(".icon-btn.pass").onclick = () =>
+          updateStatus(section, index, item.status === "pass" ? null : "pass");
+        row.querySelector(".icon-btn.fail").onclick = () =>
+          updateStatus(section, index, item.status === "fail" ? null : "fail");
+        return row;
+      }
+
+      /* ── ACTIVITY VIEW ── */
+      function renderActivity(id) {
+        current = baseActivities.find((a) => a.id === id);
+        if (!current) return renderHome();
+
+        app.innerHTML = `
+    <div class="toolbar">
+      <button class="btn back" id="backBtn">← Back</button>
+      <div class="toolbar-actions">
+        <button class="btn reset" id="resetBtn">↺ Reset</button>
+        <button class="btn submit" id="submitBtn">Submit</button>
+        <button class="btn print" id="printBtn">🖨 Print</button>
+      </div>
+    </div>
+
+    <h2 class="activity-title" id="activityTitle">${current.title}</h2>
+
+    <div class="risk-panel" id="riskPanel">
+      <div class="risk-stat">
+        <label>Risk Score</label>
+        <div class="val" id="riskScore">0%</div>
+      </div>
+      <div class="risk-stat">
+        <label>Risk Level</label>
+        <span id="riskLevel" class="risk-badge low">Low Risk</span>
+      </div>
+      <div class="risk-stat">
+        <label>Completion</label>
+        <div class="val" id="completionPct">0%</div>
+      </div>
+      <div class="progress-wrap">
+        <div class="completion-label" id="progressLabel">Risk progress</div>
+        <div class="progress-track"><div id="riskProgress" class="progress-fill"></div></div>
+      </div>
+    </div>
+
+    <div class="columns">
+      <section>
+        <div class="col-title"><div class="dot"></div>PPE Requirements</div>
+        <div class="checklist-list" id="ppeList"></div>
+      </section>
+      <section>
+        <div class="col-title"><div class="dot"></div>Safety Checklist</div>
+        <div class="checklist-list" id="checklistList"></div>
+      </section>
+    </div>
+
+    <div class="report-card hidden" id="reportSection"></div>`;
+
+        document.getElementById("backBtn").onclick = () => {
+          location.hash = "";
+        };
+        document.getElementById("resetBtn").onclick = () => {
+          [...current.ppe, ...current.checklist].forEach(
+            (i) => (i.status = null),
+          );
+          renderActivity(id);
+        };
+        document.getElementById("submitBtn").onclick = submitCurrent;
+        document.getElementById("printBtn").onclick = () => window.print();
+
+        const ppeList = document.getElementById("ppeList");
+        const chkList = document.getElementById("checklistList");
+        current.ppe.forEach((item, idx) =>
+          ppeList.append(itemRow(item, "ppe", idx)),
+        );
+        current.checklist.forEach((item, idx) =>
+          chkList.append(itemRow(item, "checklist", idx)),
+        );
+
+        refreshScore();
+      }
+
+      function updateStatus(section, idx, status) {
+        current[section][idx].status = status;
+        renderActivity(current.id);
+      }
+
+      function refreshScore() {
+        const { score, completed } = scoreState(current);
+        const [label, cls] = classifyRisk(score);
+
+        document.getElementById("riskScore").textContent = `${score}%`;
+        document.getElementById("completionPct").textContent = `${completed}%`;
+
+        const badge = document.getElementById("riskLevel");
+        badge.textContent = label;
+        badge.className = `risk-badge ${cls}`;
+
+        const fill = document.getElementById("riskProgress");
+        fill.style.width = `${score}%`;
+        const colors = {
+          low: "var(--ok)",
+          medium: "var(--medium)",
+          high: "var(--high)",
+          critical: "var(--critical)",
+        };
+        fill.style.background = colors[cls];
+      }
+
+      /* ── SUBMIT ── */
+      function submitCurrent() {
+        const state = scoreState(current);
+        if (!state.allAnswered) {
+          alert(
+            "Please complete all PPE and checklist items before submitting.",
+          );
+          return;
+        }
+        const [label, cls] = classifyRisk(state.score);
+
+        const failedTagsHtml = (items) =>
+          items.length
+            ? items.map((n) => `<span class="failed-tag">${n}</span>`).join("")
+            : '<span style="color:var(--ok);font-size:.85rem">✓ None</span>';
+
+        const section = document.getElementById("reportSection");
+        section.classList.remove("hidden");
+        section.innerHTML = `
+    <div class="report-title">📋 Risk Assessment Report</div>
+    <div class="report-grid">
+      <div class="report-row"><span>Activity</span><strong>${current.title}</strong></div>
+      <div class="report-row"><span>Date & Time</span><strong>${new Date().toLocaleString()}</strong></div>
+      <div class="report-row"><span>Total Risk Score</span><strong>${state.score}%</strong></div>
+      <div class="report-row"><span>Risk Level</span><strong><span class="risk-badge ${cls}">${label}</span></strong></div>
+      <div class="report-row"><span>Passed Items</span><strong style="color:var(--ok)">${state.passedCount}</strong></div>
+      <div class="report-row"><span>Failed Items</span><strong style="color:var(--high)">${state.failedCount}</strong></div>
+    </div>
+
+    <div style="font-size:.8rem;color:var(--muted);margin-bottom:.4rem;font-weight:600;text-transform:uppercase;letter-spacing:.06em">Failed PPE Items</div>
+    <div class="failed-tags">${failedTagsHtml(state.failedPpe)}</div>
+
+    <div style="font-size:.8rem;color:var(--muted);margin:.85rem 0 .4rem;font-weight:600;text-transform:uppercase;letter-spacing:.06em">Failed Checklist Items</div>
+    <div class="failed-tags">${failedTagsHtml(state.failedCheck)}</div>
+
+    <div class="rec-box ${cls}" style="margin-top:1rem">
+      <strong>Recommendation:</strong> ${recommendation(cls)}
+    </div>`;
+
+        section.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+
+      /* ── ROUTER ── */
+      function route() {
+        const match = location.hash.match(/activity-(\d+)/);
+        match ? renderActivity(Number(match[1])) : renderHome();
+      }
+      window.addEventListener("hashchange", route);
+      route();
+    </script>
+  </body>
+</html>
