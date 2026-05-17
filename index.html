@@ -898,21 +898,17 @@
       const app = document.getElementById("app");
 
       /* ── RISK LOGIC ──
-   score = (sum of failed risk values) / (sum of ALL risk values) × 100
-   → always 0–100%, full fail = 100%
+   score = sum of failed item risk weights (0 → totalRisk; all fail = totalRisk)
 */
       function scoreState(activity) {
         const all = [...activity.ppe, ...activity.checklist];
         const totalRisk = all.reduce((t, i) => t + i.risk, 0);
         const failed = all.filter((i) => i.status === "fail");
         const answered = all.filter((i) => i.status !== null);
-        const rawScore = failed.reduce((t, i) => t + i.risk, 0);
-        const score =
-          totalRisk > 0 ? Math.round((rawScore / totalRisk) * 100) : 0;
+        const score = failed.reduce((t, i) => t + i.risk, 0);
         return {
           score,
           totalRisk,
-          completed: Math.round((answered.length / all.length) * 100),
           allAnswered: answered.length === all.length,
           passedCount: all.filter((i) => i.status === "pass").length,
           failedCount: failed.length,
@@ -1003,18 +999,14 @@
     <div class="risk-panel" id="riskPanel">
       <div class="risk-stat">
         <label>Risk Score</label>
-        <div class="val" id="riskScore">0%</div>
+        <div class="val" id="riskScore">0 / 100</div>
       </div>
       <div class="risk-stat">
         <label>Risk Level</label>
         <span id="riskLevel" class="risk-badge low">Low Risk</span>
       </div>
-      <div class="risk-stat">
-        <label>Completion</label>
-        <div class="val" id="completionPct">0%</div>
-      </div>
       <div class="progress-wrap">
-        <div class="completion-label" id="progressLabel">Risk progress</div>
+        <div class="completion-label" id="progressLabel">Risk score</div>
         <div class="progress-track"><div id="riskProgress" class="progress-fill"></div></div>
       </div>
     </div>
@@ -1062,18 +1054,20 @@
       }
 
       function refreshScore() {
-        const { score, completed } = scoreState(current);
-        const [label, cls] = classifyRisk(score);
+        const { score, totalRisk } = scoreState(current);
+        const riskPct =
+          totalRisk > 0 ? Math.round((score / totalRisk) * 100) : 0;
+        const [label, cls] = classifyRisk(riskPct);
 
-        document.getElementById("riskScore").textContent = `${score}%`;
-        document.getElementById("completionPct").textContent = `${completed}%`;
+        document.getElementById("riskScore").textContent =
+          `${score} / ${totalRisk}`;
 
         const badge = document.getElementById("riskLevel");
         badge.textContent = label;
         badge.className = `risk-badge ${cls}`;
 
         const fill = document.getElementById("riskProgress");
-        fill.style.width = `${score}%`;
+        fill.style.width = `${riskPct}%`;
         const colors = {
           low: "var(--ok)",
           medium: "var(--medium)",
@@ -1092,7 +1086,11 @@
           );
           return;
         }
-        const [label, cls] = classifyRisk(state.score);
+        const riskPct =
+          state.totalRisk > 0
+            ? Math.round((state.score / state.totalRisk) * 100)
+            : 0;
+        const [label, cls] = classifyRisk(riskPct);
 
         const failedTagsHtml = (items) =>
           items.length
@@ -1106,7 +1104,7 @@
     <div class="report-grid">
       <div class="report-row"><span>Activity</span><strong>${current.title}</strong></div>
       <div class="report-row"><span>Date & Time</span><strong>${new Date().toLocaleString()}</strong></div>
-      <div class="report-row"><span>Total Risk Score</span><strong>${state.score}%</strong></div>
+      <div class="report-row"><span>Total Risk Score</span><strong>${state.score} / ${state.totalRisk}</strong></div>
       <div class="report-row"><span>Risk Level</span><strong><span class="risk-badge ${cls}">${label}</span></strong></div>
       <div class="report-row"><span>Passed Items</span><strong style="color:var(--ok)">${state.passedCount}</strong></div>
       <div class="report-row"><span>Failed Items</span><strong style="color:var(--high)">${state.failedCount}</strong></div>
